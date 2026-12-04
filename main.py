@@ -1,22 +1,19 @@
 import json,os,re
-from pathlib import Path as P
-W=re.compile(r"[^\W_]+").findall
+W=re.compile(r"\w+").findall
 M="yay hug nap calm vent hype visit game".split()
-K="hy sd td as ay ed ly bd".split()
-D=lambda a:[*dict.fromkeys(a)]
+K="apadirnxngxconor"
 E=lambda s:[w.lower()for w in W(s)]
-def N(s):return[w for w in W(s)if w!="I"and w[0].isupper()]
+N=lambda s:[w for w in W(s)if w[0].isupper()]
 def A(d):
- m={w for w in E(d["message"])if len(w)>2}
+ s=d["message"]
+ m={w for w in E(s)if w[2:]}
  R=[];C=""
  for h in d["history"]:
-  if h[:5]=="user:":
-   t=h[6:]
-   if any(len(w)>2 and w in m for w in E(t)):R+=N(t)
-  elif h[:10]=="companion:":C=h[11:]
- r=" ".join(["oh",d["name"],M[K.index(d["mood"][0]+d["mood"][-1])]]+D(R))
+  if h[:1]=="u"and m&set(E(h[6:])):R+=N(h[6:])
+  elif h[:1]=="c":C=h[11:]
+ r=" ".join(["oh",d["name"],M[K.find(d["mood"][1:3])//2]]+R)
  if E(r)==E(C):r+=" ok"
- q=D(N(d["message"]))
- return{"reply":r,"remember":[" ".join(q)]if q else[]}
-I=P(os.environ.get("MAKEFUN_INPUT_DIR","/input"));O=P(os.environ.get("MAKEFUN_OUTPUT_DIR","/output"));O.mkdir(parents=1,exist_ok=1)
-for p in I.glob("*.in"):(O/(p.stem+".out")).write_text(json.dumps(A(json.loads(p.read_text("utf-8"))))+"\n","utf-8")
+ return{"reply":r,"remember":N(s)}
+G=os.getenv;I=G("MAKEFUN_INPUT_DIR","/input");O=G("MAKEFUN_OUTPUT_DIR","/output");os.makedirs(O,511,1)
+for f in os.listdir(I):
+ if f[-3:]==".in":open(O+"/"+f[:-3]+".out","w").write(json.dumps(A(json.load(open(I+"/"+f,"rb"))))+"\n")
